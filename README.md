@@ -2,51 +2,65 @@
 
 ## Aim
 
-To implement an IoT-based environmental monitoring application using Raspberry Pi Pico W and MicroPython by acquiring temperature and humidity data from a DHT22 sensor and displaying the measured values for monitoring.
+To implement an IoT-based environmental monitoring application using Raspberry Pi and Python/MicroPython by acquiring sensor data, processing the data, and transmitting the information to an IoT platform for remote monitoring.
+
+---
 
 # Hardware / Software Tools Required
 
 * Raspberry Pi Pico W
 * DHT22 Temperature and Humidity Sensor
+* LED
+* 220Ω / 330Ω Resistor
 * Breadboard
 * Jumper Wires
-* USB Cable
-* PC/Laptop
 * Wokwi Online Simulator
 * MicroPython
+* Wi-Fi Network
+* IoT Cloud Platform / MQTT Broker
 
-> **Note:** Raspberry Pi Pico W is used because it provides built-in Wi-Fi connectivity required for IoT-based applications.
+> **Note:** Raspberry Pi Pico W is used instead of the standard Raspberry Pi Pico because the Pico W provides built-in Wi-Fi connectivity required for the IoT application.
+
+---
 
 # Circuit Diagram
 
-<img width="702" height="575" alt="Screenshot 2026-09-08 142502" src="https://github.com/user-attachments/assets/228c7c34-60fd-447f-bfc0-96128f539c85" />
+---
+
+<img width="1536" height="1024" alt="image" src="https://github.com/user-attachments/assets/fbea9584-e923-4263-9835-c9d511031fb7" />
 
 
-# Circuit Connections
+---
 
-| Component | Raspberry Pi Pico W |
-|-----------|----------------------|
-| DHT22 VCC | 3.3V |
-| DHT22 DATA | GPIO 21 |
-| DHT22 GND | GND |
+
+
+
 
 # IoT Application
 
-The application implements a basic IoT-based environmental monitoring system using Raspberry Pi Pico W and a DHT22 temperature and humidity sensor.
+The application implements a **Wi-Fi-based environmental monitoring system**.
 
-The system performs the following operations:
+The system performs the following functions:
 
 ```text
 DHT22 Sensor
       ↓
 Raspberry Pi Pico W
       ↓
-Read Temperature and Humidity
+Read Temperature & Humidity
       ↓
 Process Sensor Data
       ↓
-Display Sensor Values
+Wi-Fi Connection
+      ↓
+IoT Cloud / MQTT Broker
+      ↓
+Remote Monitoring
 ```
+
+The LED is used as a local status indicator. It turns ON when the measured temperature exceeds the predefined threshold.
+
+---
 
 # Procedure
 
@@ -56,7 +70,8 @@ Display Sensor Values
 2. Create a new project using **Raspberry Pi Pico W**.
 3. Select **MicroPython** as the programming environment.
 4. Add the following components:
-* Raspberry Pi Pico W
+
+   * Raspberry Pi Pico W
    * DHT22 sensor
    * LED
    * Resistor
@@ -97,6 +112,7 @@ Display Sensor Values
 1. Define a temperature threshold.
 2. If the measured temperature is greater than the threshold, turn ON the LED.
 3. If the temperature is below the threshold, turn OFF the LED.
+4. Display the LED status in the Serial Monitor.
 
 ## Step 7: Send Data to IoT Platform
 
@@ -124,32 +140,46 @@ from machine import Pin
 import dht
 import time
 
-time.sleep(0.1)
+sensor = dht.DHT22(Pin(15))
 
-sensor = dht.DHT22(Pin(21))
+led = Pin(14, Pin.OUT)
+
+
+THRESHOLD = 30
 
 while True:
-    sensor.measure()
-    temperature = sensor.temperature()
-    humidity = sensor.humidity()
+    try:
+        sensor.measure()
 
-    print(f"Temperature = {temperature}")
-    print(f"Humidity = {humidity}")
-    print("----------------------------")
+        temperature = sensor.temperature()
+        humidity = sensor.humidity()
 
-    time.sleep(3)
+        print("Temperature:", temperature, "°C")
+        print("Humidity:", humidity, "%")
+
+        if temperature > THRESHOLD:
+            led.value(1)
+            print("LED: ON - High Temperature")
+        else:
+            led.value(0)
+            print("LED: OFF - Normal Temperature")
+
+        print("----------------------")
+
+    except Exception as e:
+        print("Sensor Error:", e)
+
+    time.sleep(2)
 ```
 
-# Output
+# Observation
+# Temperature is high:
+<img width="1917" height="972" alt="image" src="https://github.com/user-attachments/assets/ef395c40-8375-433c-856f-b45c0a172ec1" />
 
-<img width="1080" height="1403" alt="WhatsApp Image 2026-09-19 at 11 08 42 AM" src="https://github.com/user-attachments/assets/cd5185d1-053f-4120-9138-cb2c3a94b713" />
+# Temperature is low:
+<img width="1915" height="953" alt="image" src="https://github.com/user-attachments/assets/72b954a6-daf8-479c-95f7-3099205293a4" />
+
 
 # Result
 
 The **IoT-based environmental monitoring application was successfully implemented using Raspberry Pi Pico W in the Wokwi simulation environment**. The DHT22 sensor was interfaced with the Raspberry Pi Pico W to acquire temperature and humidity data. The Pico W established Wi-Fi connectivity, processed the sensor readings, and provided the data for IoT-based remote monitoring. An LED was also controlled according to the predefined temperature threshold.
-
-
-
-
-
-
